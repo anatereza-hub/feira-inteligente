@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Feira Inteligente",
+    "slug": "feira-inteligente",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F2EA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.feirainteligente.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "owner": "boyzin.dev",
+    "extra": {
+      "eas": {
+        "projectId": "93502673-b81d-405c-8c05-1d38632c01f0"
+      }
+    }
+  }
+}

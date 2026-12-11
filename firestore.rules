@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore do Feira Inteligente.
+// Cole este arquivo em Firebase Console > Firestore Database > Regras e clique em Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funções de apoio ----------
+
+    // Só quem fez login.
+    function logado() { return request.auth != null; }
+    // O documento já gravado pertence a quem está pedindo.
+    function dono() { return logado() && resource.data.uid == request.auth.uid; }
+    // Quem cria grava o próprio uid como dono.
+    function criaComoDono() { return logado() && request.resource.data.uid == request.auth.uid; }
+    // Na edição, o dono continua o mesmo (ninguém "rouba" um anúncio trocando o uid).
+    function mantemDono() { return dono() && request.resource.data.uid == resource.data.uid; }
+    // Os dados que estão chegando.
+    function novo() { return request.resource.data; }
+
+    // Campo opcional de texto: pode faltar, ser nulo ou ser texto (nunca número ou mapa).
+    function textoOpcional(campo) {
+      return novo().get(campo, null) == null || novo().get(campo, null) is string;
+    }
+    // Um anúncio válido: título em texto e preço em centavos inteiros (0 = "a combinar").
+    function anuncioValido() {
+      return novo().precoCentavos is int && novo().precoCentavos >= 0
+        && novo().titulo is string && novo().titulo.size() > 0
+        && novo().ativo is bool
+        && textoOpcional('categoria') && textoOpcional('unidade') && textoOpcional('descricao')
+        && textoOpcional('municipio') && textoOpcional('nomeVendedor') && textoOpcional('whatsapp');
+    }
+
+    // ---------- Coleção usuarios: o perfil de cada pessoa ----------
+    // Cada usuário só lê e altera o próprio perfil (o id do documento é o uid).
+    match /usuarios/{uid} {
+      allow read, create, update: if logado() && request.auth.uid == uid;
+    }
+
+    // ---------- Coleção anuncios: a vitrine da Feira ----------
+    match /anuncios/{id} {
+      // Qualquer pessoa logada vê os anúncios (é uma feira pública).
+      allow read: if logado();
+      // Só cria em nome próprio, com dados válidos e data do servidor.
+      allow create: if criaComoDono() && anuncioValido() && novo().criadoEm == request.time;
+      // Só o dono edita, e a data de criação não muda (ela ordena a vitrine).
+      allow update: if mantemDono() && anuncioValido()
+        && novo().get('criadoEm', null) == resource.data.get('criadoEm', null);
+      // Só o dono exclui. Excluir algo que já não existe não dá erro.
+      allow delete: if logado() && (resource == null || dono());
+    }
+  }
+}

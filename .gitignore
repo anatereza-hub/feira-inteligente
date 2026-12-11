@@ -1,0 +1,42 @@
+# Arquivos que não vão para o repositório nem para o build.
+
+# dependências (baixadas com npm install)
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Android/iOS nativos
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro (empacotador do React Native)
+.metro-health-check*
+
+# logs de erro
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+
+# pastas nativas geradas pelo build
+/ios
+/android
+
+# variáveis de ambiente locais (chaves do Firebase: nunca enviar)
+.env
+.env*.local
